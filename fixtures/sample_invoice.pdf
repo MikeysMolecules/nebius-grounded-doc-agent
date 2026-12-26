@@ -1,0 +1,46 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 869 >>
+stream
+BT /F1 20 Tf 72 730 Td (INVOICE) Tj ET
+BT /F1 12 Tf 72 690 Td (Vendor: Northwind Sample Supply) Tj ET
+BT /F1 12 Tf 72 672 Td (Vendor Address: 100 Example Road, Sample City) Tj ET
+BT /F1 12 Tf 72 640 Td (Invoice Number: INV-2026-0417) Tj ET
+BT /F1 12 Tf 72 622 Td (Invoice Date: 2026-12-18) Tj ET
+BT /F1 12 Tf 72 604 Td (Due Date: 2027-01-17) Tj ET
+BT /F1 12 Tf 72 586 Td (Bill To: Contoso Sample Workshop) Tj ET
+BT /F1 12 Tf 72 540 Td (Description                Qty     Unit Price     Amount) Tj ET
+BT /F1 12 Tf 72 522 Td (Sample widget assembly      4        120.00        480.00) Tj ET
+BT /F1 12 Tf 72 504 Td (Sample packing service      2         35.00         70.00) Tj ET
+BT /F1 12 Tf 72 470 Td (Subtotal: $550.00) Tj ET
+BT /F1 12 Tf 72 452 Td (Tax: $38.50) Tj ET
+BT /F1 12 Tf 72 434 Td (Total: $588.50) Tj ET
+BT /F1 12 Tf 72 400 Td (Payment Terms: Net 30) Tj ET
+
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000001105 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1231
+%%EOF

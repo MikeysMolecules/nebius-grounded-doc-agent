@@ -1,0 +1,20 @@
+{
+  "id": "chatcmpl-replay",
+  "object": "chat.completion",
+  "model": "nvidia/Nemotron-3.5-Super-VL",
+  "choices": [
+    {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\"fields\":[{\"name\":\"Certificate Number\",\"value\":\"CERT-2026-00931\",\"confidence\":0.98,\"page\":1,\"source_snippet\":\"Certificate Number: CERT-2026-00931\"},{\"name\":\"Holder\",\"value\":\"Jordan Sample\",\"confidence\":0.97,\"page\":1,\"source_snippet\":\"Holder: Jordan Sample\"},{\"name\":\"Course\",\"value\":\"Workplace Safety Basics\",\"confidence\":0.96,\"page\":1,\"source_snippet\":\"Course: Workplace Safety Basics\"},{\"name\":\"Issued On\",\"value\":\"2026-11-02\",\"confidence\":0.95,\"page\":1,\"source_snippet\":\"Issued On: 2026-11-02\"},{\"name\":\"Issuer\",\"value\":\"Sample Training Institute\",\"confidence\":0.95,\"page\":1,\"source_snippet\":\"Issuer: Sample Training Institute\"},{\"name\":\"Expires On\",\"value\":\"2028-11-02\",\"confidence\":0.94,\"page\":2,\"source_snippet\":\"Expires On: 2028-11-02\"},{\"name\":\"Credit Hours\",\"value\":\"8\",\"confidence\":0.9,\"page\":2,\"source_snippet\":\"Credit Hours: 8\"},{\"name\":\"Verification Code\",\"value\":\"V-77Q2-LM04\",\"confidence\":0.93,\"page\":2,\"source_snippet\":\"Verification Code: V-77Q2-LM04\"}]}"
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 900,
+    "completion_tokens": 300,
+    "total_tokens": 1200
+  }
+}

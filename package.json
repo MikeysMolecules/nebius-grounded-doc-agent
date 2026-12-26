@@ -1,0 +1,30 @@
+{
+  "name": "nebius-grounded-doc-agent",
+  "version": "0.1.0",
+  "description": "Grounded document extraction with visual evidence receipts: every extracted field carries its page, source snippet, evidence crop, verification verdict, and a SHA-256 receipt seal.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "nebius-grounded-doc-agent": "./bin/nebius-grounded-doc-agent.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/agent.test.mjs test/layer2.test.mjs",
+    "demo": "node bin/nebius-grounded-doc-agent.mjs demo",
+    "build:demo": "node tools/build-demo.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "demo",
+    "fixtures",
+    "tools",
+    "README.md",
+    "LICENSE"
+  ]
+}

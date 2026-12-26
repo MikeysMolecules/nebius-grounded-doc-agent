@@ -1,0 +1,20 @@
+{
+  "id": "chatcmpl-replay",
+  "object": "chat.completion",
+  "model": "nvidia/Nemotron-3.5-Super-VL",
+  "choices": [
+    {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\"fields\":[{\"name\":\"Vendor\",\"value\":\"Northwind Sample Supply\",\"confidence\":0.97,\"page\":1,\"source_snippet\":\"Vendor: Northwind Sample Supply\"},{\"name\":\"Invoice Number\",\"value\":\"INV-2026-0417\",\"confidence\":0.98,\"page\":1,\"source_snippet\":\"Invoice Number: INV-2026-0417\"},{\"name\":\"Invoice Date\",\"value\":\"2026-12-18\",\"confidence\":0.96,\"page\":1,\"source_snippet\":\"Invoice Date: 2026-12-18\"},{\"name\":\"Due Date\",\"value\":\"2027-01-17\",\"confidence\":0.95,\"page\":1,\"source_snippet\":\"Due Date: 2027-01-17\"},{\"name\":\"Bill To\",\"value\":\"Contoso Sample Workshop\",\"confidence\":0.94,\"page\":1,\"source_snippet\":\"Bill To: Contoso Sample Workshop\"},{\"name\":\"Subtotal\",\"value\":\"$550.00\",\"confidence\":0.95,\"page\":1,\"source_snippet\":\"Subtotal: $550.00\"},{\"name\":\"Tax\",\"value\":\"$38.50\",\"confidence\":0.93,\"page\":1,\"source_snippet\":\"Tax: $38.50\"},{\"name\":\"Total\",\"value\":\"$588.50\",\"confidence\":0.96,\"page\":1,\"source_snippet\":\"Total: $588.50\"},{\"name\":\"Payment Terms\",\"value\":\"Net 30\",\"confidence\":0.92,\"page\":1,\"source_snippet\":\"Payment Terms: Net 30\"}]}"
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 900,
+    "completion_tokens": 300,
+    "total_tokens": 1200
+  }
+}

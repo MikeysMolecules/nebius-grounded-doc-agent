@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'">
+<title>Visual Evidence Receipt Viewer</title>
+<style>
+  :root { --ink:#14213d; --muted:#52607a; --line:#d9dfeb; --bg:#f4f6fb; --card:#ffffff; --ok:#1a7f37; --okbg:#e6f4ea; --warn:#8a5a00; --warnbg:#fff4d6; --bad:#b42318; --badbg:#fde8e6; --accent:#2f5bea; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { overflow-x: hidden; }
+  header { padding: 20px 24px 8px; max-width: 1400px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  .hook { font-size: 17px; margin: 0 0 6px; line-height: 1.45; }
+  .sub { color: var(--muted); margin: 0; font-size: 14px; }
+  main { max-width: 1400px; margin: 0 auto; padding: 12px 24px 32px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  button, select { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--card); padding: 8px 12px; color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .status { color: var(--muted); font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 10px rgba(20,33,61,0.06); overflow: hidden; }
+  .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-head h2 { margin: 0; font-size: 18px; }
+  .digest { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); word-break: break-all; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 600; }
+  .VERIFIED { background: var(--okbg); color: var(--ok); }
+  .NEEDS_REVIEW { background: var(--warnbg); color: var(--warn); }
+  .UNGROUNDED { background: var(--badbg); color: var(--bad); }
+  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0; }
+  .doc-pane { padding: 16px 16px 16px 34px; border-right: 1px solid var(--line); background: #eef1f7; }
+  .fields-pane { padding: 8px 0; min-width: 0; }
+  .page { position: relative; background: #fff; border: 1px solid #c9d1e0; box-shadow: 0 1px 4px rgba(0,0,0,0.08); width: 100%; margin: 0 auto 14px; overflow: hidden; }
+  .page .ln { position: absolute; white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #222; line-height: 1; }
+  .page .box { position: absolute; border: 2px solid; border-radius: 3px; cursor: pointer; }
+  .box.VERIFIED { border-color: var(--ok); background: rgba(26,127,55,0.16); }
+  .box.NEEDS_REVIEW { border-color: #d19a00; background: rgba(209,154,0,0.2); }
+  .box.UNGROUNDED { border-color: var(--bad); background: rgba(180,35,24,0.12); border-style: dashed; }
+  .box.selected { outline: 3px solid var(--accent); }
+  .box .tag { position: absolute; top: 50%; left: -24px; transform: translateY(-50%); min-width: 18px; height: 18px; padding: 0 3px; border-radius: 9px; font-size: 11px; line-height: 18px; text-align: center; color: #fff; background: var(--accent); }
+  .box.VERIFIED { background: rgba(26,127,55,0.07); }
+  .box.NEEDS_REVIEW { background: rgba(209,154,0,0.10); }
+  .box.UNGROUNDED { background: rgba(180,35,24,0.06); }
+  .page-label { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  tr.field { cursor: pointer; }
+  tr.field.selected { background: #eef3ff; }
+  td.value { font-weight: 600; word-break: break-word; }
+  .snippet { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; word-break: break-word; }
+  .reason { display: block; font-size: 12px; margin-top: 3px; word-break: break-word; }
+  .crop { margin-top: 6px; border: 1px solid var(--line); border-radius: 6px; max-width: 100%; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .diag { margin: 10px 18px; padding: 10px 12px; border-radius: 8px; background: var(--warnbg); color: var(--warn); font-size: 14px; }
+  footer { max-width: 1400px; margin: 0 auto; padding: 0 24px 28px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 860px) {
+    header, main, footer { padding-left: 14px; padding-right: 14px; }
+    h1 { font-size: 21px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .doc-pane { border-right: none; border-bottom: 1px solid var(--line); }
+    table, thead, tbody, tr, td { display: block; width: 100%; }
+    thead { display: none; }
+    tr.field { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    td { border-bottom: none; padding: 3px 14px; }
+    td::before { content: attr(data-label); display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Visual Evidence Receipt Viewer</h1>
+  <p class="hook">See exactly where every value pulled from an invoice or certificate came from, with a highlighted spot on the page and a clear verdict for each field.</p>
+  <p class="sub">Runs fully in your browser from a saved receipt. Nothing is uploaded, and no outside scripts, fonts, or servers are used.</p>
+</header>
+<main>
+  <div class="toolbar">
+    <label for="doc-select">Document</label>
+    <select id="doc-select"></select>
+    <button id="copy-link" class="primary" type="button">Copy Link</button>
+    <button id="copy-json" type="button">Copy JSON</button>
+    <button id="check-digest" type="button">Check Receipt Seal</button>
+    <span id="status" class="status" role="status" aria-live="polite"></span>
+  </div>
+  <section class="card" aria-label="Visual Evidence Receipt snapshot">
+    <div class="card-head">
+      <div>
+        <h2 id="card-title">Evidence Receipt</h2>
+        <div id="card-meta" class="digest"></div>
+      </div>
+      <div id="chips" class="chips"></div>
+    </div>
+    <div id="diag"></div>
+    <div class="grid">
+      <div class="doc-pane" id="doc-pane"></div>
+      <div class="fields-pane">
+        <table>
+          <thead><tr><th>#</th><th>Field</th><th>Extracted value</th><th>Page</th><th>Confidence</th><th>Verdict</th></tr></thead>
+          <tbody id="fields"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="chip VERIFIED">VERIFIED</span><span>found on the page where cited</span>
+      <span class="chip NEEDS_REVIEW">NEEDS REVIEW</span><span>found, but the proof is weak or unclear</span>
+      <span class="chip UNGROUNDED">UNGROUNDED</span><span>not found in the document</span>
+    </div>
+  </section>
+</main>
+<footer>Sample documents are synthetic. The receipt seal is a SHA-256 digest of the receipt contents, so any later change can be detected offline.</footer>
+
+<script id="receipt-data" type="application/json">__RECEIPT_DATA__</script>
+<script>
+(function () {
+  "use strict";
+  var data;
+  try { data = JSON.parse(document.getElementById("receipt-data").textContent); } catch (e) { data = { receipts: [] }; }
+  var receipts = Array.isArray(data.receipts) ? data.receipts : [data];
+  var select = document.getElementById("doc-select");
+  var statusEl = document.getElementById("status");
+  var current = 0;
+  var selectedField = -1;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function verdictLabel(v) {
+    if (v === "NEEDS_REVIEW") return "NEEDS REVIEW";
+    if (v === "VERIFIED" || v === "UNGROUNDED") return v;
+    return "UNKNOWN";
+  }
+  function verdictClass(v) {
+    return v === "VERIFIED" || v === "NEEDS_REVIEW" || v === "UNGROUNDED" ? v : "NEEDS_REVIEW";
+  }
+  function setStatus(t) { statusEl.textContent = t; }
+
+  receipts.forEach(function (r, i) {
+    var o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = r && r.document && r.document.name ? String(r.document.name) : "Receipt " + (i + 1);
+    select.appendChild(o);
+  });
+
+  function renderPage(page, fields, pageWidthPx) {
+    var wrap = el("div");
+    wrap.appendChild(el("p", "page-label", "Page " + page.page));
+    var pg = el("div", "page");
+    var ratio = (page.height || 792) / (page.width || 612);
+    pg.style.aspectRatio = String(page.width || 612) + " / " + String(page.height || 792);
+    var scale = pageWidthPx / (page.width || 612);
+    (page.lines || []).forEach(function (ln) {
+      if (!ln || !Array.isArray(ln.bbox)) return;
+      var t = el("div", "ln", ln.text);
+      t.style.left = (ln.bbox[0] * 100) + "%";
+      t.style.top = (ln.bbox[1] * 100) + "%";
+      var size = Math.max(6, (ln.bbox[3] || 0.017) * (page.height || 792) * scale * 0.78);
+      t.style.fontSize = size.toFixed(2) + "px";
+      pg.appendChild(t);
+    });
+    fields.forEach(function (f, idx) {
+      if (f.page !== page.page || !Array.isArray(f.bbox)) return;
+      var b = el("div", "box " + verdictClass(f.verdict) + (idx === selectedField ? " selected" : ""));
+      b.style.left = (f.bbox[0] * 100) + "%";
+      b.style.top = (f.bbox[1] * 100) + "%";
+      b.style.width = (f.bbox[2] * 100) + "%";
+      b.style.height = (f.bbox[3] * 100) + "%";
+      b.title = String(f.name) + ": " + verdictLabel(f.verdict);
+      
+      b.addEventListener("click", function () { selectedField = idx; render(); });
+      pg.appendChild(b);
+    });
+    wrap.appendChild(pg);
+    return wrap;
+  }
+
+  function render() {
+    var r = receipts[current];
+    var pane = document.getElementById("doc-pane");
+    var body = document.getElementById("fields");
+    var chips = document.getElementById("chips");
+    var diag = document.getElementById("diag");
+    pane.replaceChildren(); body.replaceChildren(); chips.replaceChildren(); diag.replaceChildren();
+    if (!r) { pane.appendChild(el("p", "", "No receipt loaded.")); return; }
+    select.value = String(current);
+    document.getElementById("card-title").textContent = "Evidence Receipt: " + (r.document && r.document.name ? r.document.name : "");
+    var ex = r.extraction || {};
+    document.getElementById("card-meta").textContent = "Model " + (ex.model || "") + " on " + (ex.hosting || "") + " | source " + (ex.source || "") + " | seal " + (r.receipt_digest || "");
+    var s = r.summary || {};
+    [["VERIFIED", s.verified], ["NEEDS_REVIEW", s.needs_review], ["UNGROUNDED", s.ungrounded]].forEach(function (pair) {
+      chips.appendChild(el("span", "chip " + pair[0], (pair[1] || 0) + " " + verdictLabel(pair[0])));
+    });
+    (r.diagnostics || []).forEach(function (d) {
+      diag.appendChild(el("div", "diag", "Notice: " + String(d.status || "") + (d.detail ? ". " + String(d.detail) : "")));
+    });
+    var fields = Array.isArray(r.fields) ? r.fields : [];
+    var pages = r.document && Array.isArray(r.document.pages) ? r.document.pages : [];
+    var width = Math.max(200, pane.clientWidth - 34);
+    pages.forEach(function (p) { pane.appendChild(renderPage(p, fields, width)); });
+    fields.forEach(function (f, idx) {
+      var tr = el("tr", "field" + (idx === selectedField ? " selected" : ""));
+      tr.appendChild(el("td", "", idx + 1)).setAttribute("data-label", "Number");
+      tr.appendChild(el("td", "", f.name)).setAttribute("data-label", "Field");
+      var v = el("td", "value", f.value);
+      v.setAttribute("data-label", "Extracted value");
+      if (f.source_snippet) v.appendChild(el("span", "snippet", "Source: " + f.source_snippet));
+      if (idx === selectedField && f.evidence_crop && typeof f.evidence_crop.svg === "string") {
+        var img = document.createElement("img");
+        img.className = "crop";
+        img.alt = "Evidence crop for " + String(f.name);
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(f.evidence_crop.svg);
+        v.appendChild(img);
+      }
+      tr.appendChild(v);
+      tr.appendChild(el("td", "", f.page === null || f.page === undefined ? "" : f.page)).setAttribute("data-label", "Page");
+      tr.appendChild(el("td", "", typeof f.confidence === "number" ? f.confidence.toFixed(2) : "")).setAttribute("data-label", "Confidence");
+      var vd = el("td", "");
+      vd.setAttribute("data-label", "Verdict");
+      vd.appendChild(el("span", "chip " + verdictClass(f.verdict), verdictLabel(f.verdict)));
+      if (f.verdict_reason) vd.appendChild(el("span", "reason", f.verdict_reason));
+      tr.appendChild(vd);
+      tr.addEventListener("click", function () { selectedField = selectedField === idx ? -1 : idx; render(); });
+      body.appendChild(tr);
+    });
+  }
+
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { setStatus(okMsg); }, function () { fallbackCopy(text, okMsg); });
+    } else fallbackCopy(text, okMsg);
+  }
+  function fallbackCopy(text, okMsg) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    setStatus(ok ? okMsg : "Copy is not available in this browser.");
+  }
+
+  select.addEventListener("change", function () { current = Number(select.value) || 0; selectedField = -1; render(); });
+  document.getElementById("copy-link").addEventListener("click", function () {
+    var url = new URL(window.location.href);
+    url.hash = "receipt-" + current;
+    copyText(url.toString(), "Link copied.");
+  });
+  document.getElementById("copy-json").addEventListener("click", function () {
+    copyText(JSON.stringify(receipts[current] || {}, null, 2), "Receipt JSON copied.");
+  });
+  document.getElementById("check-digest").addEventListener("click", function () {
+    var r = receipts[current];
+    if (!r || !window.crypto || !window.crypto.subtle) { setStatus("Seal check is not available here."); return; }
+    var copy = {};
+    Object.keys(r).forEach(function (k) { if (k !== "receipt_digest") Object.defineProperty(copy, k, { value: r[k], enumerable: true, writable: true, configurable: true }); });
+    var bytes = new TextEncoder().encode(canonical(copy));
+    window.crypto.subtle.digest("SHA-256", bytes).then(function (buf) {
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      setStatus("sha256:" + hex === r.receipt_digest ? "Seal valid. The receipt is unchanged." : "Seal mismatch. The receipt was changed.");
+    });
+  });
+
+  function canonical(value) {
+    if (value === null || typeof value !== "object") return JSON.stringify(value === undefined ? null : value);
+    if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
+    var keys = Object.keys(value).filter(function (k) { return value[k] !== undefined; }).sort();
+    return "{" + keys.map(function (k) { return JSON.stringify(k) + ":" + canonical(value[k]); }).join(",") + "}";
+  }
+
+  var m = /^#receipt-(\d+)$/.exec(window.location.hash || "");
+  if (m && Number(m[1]) < receipts.length) current = Number(m[1]);
+  window.addEventListener("resize", function () { render(); });
+  render();
+})();
+</script>
+</body>
+</html>
